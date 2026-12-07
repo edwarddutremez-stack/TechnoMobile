@@ -1,4 +1,30 @@
 package com.gamevault.app.domain.model
-data class Game(val id:Int,val name:String,val platform:String,val genre:String,val releaseYear:Int,val description:String,val rating:Double,val price:Double,val color:Long,val publisher:String,val edition:String="Standard")
-enum class GameStatus(val label:String){TO_PLAY("À commencer"),IN_PROGRESS("En cours"),COMPLETED("Terminé")}
-data class UpcomingGame(val id:Int,val name:String,val releaseDate:String,val platform:String,val publisher:String,val color:Long)
+
+data class Game(
+    val id: Int,
+    val name: String,
+    val platform: String,
+    val genre: String,
+    val releaseYear: Int,
+    val description: String,
+    val rating: Double,
+    val price: Double,
+    val color: Long,
+    val publisher: String,
+    val edition: String = "Standard"
+)
+
+enum class GameStatus(val label: String) {
+    TO_PLAY("À commencer"), IN_PROGRESS("En cours"), COMPLETED(
+        "Terminé"
+    )
+}
+
+data class UpcomingGame(
+    val id: Int,
+    val name: String,
+    val releaseDate: String,
+    val platform: String,
+    val publisher: String,
+    val color: Long
+)
