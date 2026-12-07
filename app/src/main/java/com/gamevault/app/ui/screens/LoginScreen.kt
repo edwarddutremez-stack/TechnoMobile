@@ -1,0 +1,8 @@
+package com.gamevault.app.ui.screens
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+@Composable fun LoginScreen(onLogin:(String,String)->Boolean,onSuccess:()->Unit,onRegister:()->Unit,onGuest:()->Unit){var email by remember{mutableStateOf("")};var password by remember{mutableStateOf("")};var error by remember{mutableStateOf<String?>(null)};Column(Modifier.fillMaxSize().padding(24.dp),verticalArrangement=Arrangement.Center){Text("GameVault",style=MaterialTheme.typography.headlineLarge);Text("Connexion",style=MaterialTheme.typography.headlineMedium);Spacer(Modifier.height(20.dp));OutlinedTextField(email,{email=it;error=null},Modifier.fillMaxWidth(),label={Text("Adresse e-mail")});Spacer(Modifier.height(10.dp));OutlinedTextField(password,{password=it;error=null},Modifier.fillMaxWidth(),label={Text("Mot de passe")},visualTransformation=PasswordVisualTransformation());error?.let{Text(it,color=MaterialTheme.colorScheme.error)};Spacer(Modifier.height(16.dp));Button({error=when{!email.contains("@")->"L'adresse e-mail doit contenir un @.";password.length<6->"Le mot de passe doit contenir au moins 6 caractères.";!onLogin(email,password)->"Connexion impossible.";else->{onSuccess();null}}},Modifier.fillMaxWidth()){Text("Se connecter")};TextButton(onRegister,Modifier.fillMaxWidth()){Text("Créer un compte")};OutlinedButton(onGuest,Modifier.fillMaxWidth()){Text("Continuer comme invité")}}}
