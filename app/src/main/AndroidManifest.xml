@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Autorise l'appli à utiliser Internet (pour contacter l'API RAWG) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:name=".GameVaultApplication"
         android:allowBackup="true"
