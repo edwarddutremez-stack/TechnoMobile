@@ -20,7 +20,8 @@ interface RawgApi {
         @Query("key") key: String,
         @Query("search") search: String?,
         @Query("platforms") platforms: Int?,
-        @Query("ordering") ordering: String,
+        // ordering = "-added" => les plus populaires (catalogue) , ordering = null => trie par pertinence (recherche)
+        @Query("ordering") ordering: String?,
         @Query("search_precise") searchPrecise: Boolean,
         @Query("page_size") pageSize: Int
     ): RawgSearchResponse

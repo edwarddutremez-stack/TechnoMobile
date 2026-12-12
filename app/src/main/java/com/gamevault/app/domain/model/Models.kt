@@ -11,7 +11,8 @@ data class Game(
     val price: Double,
     val color: Long,
     val publisher: String,
-    val edition: String = "Standard"
+    val edition: String = "Standard",
+    val imageUrl: String? = null
 )
 
 enum class GameStatus(val label: String) {
