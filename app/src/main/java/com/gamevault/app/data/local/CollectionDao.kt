@@ -8,10 +8,26 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CollectionDao {
-    @Query("SELECT * FROM collection_entries ORDER BY gameName")
+
+    // Observe all games stored in the collection.
+    @Query(
+        "SELECT * FROM collection_entries ORDER BY gameName"
+    )
     fun observeAll(): Flow<List<CollectionEntity>>
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(entry: CollectionEntity)
-    @Query("DELETE FROM collection_entries WHERE gameId=:id")
+
+    // Ignore a game if it already exists.
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(entry: CollectionEntity): Long
+
+    // Delete a game from the collection.
+    @Query(
+        "DELETE FROM collection_entries WHERE gameId = :id"
+    )
     suspend fun delete(id: Int)
+
+    // Check whether a game already exists.
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM collection_entries WHERE gameId = :id)"
+    )
+    suspend fun exists(id: Int): Boolean
 }

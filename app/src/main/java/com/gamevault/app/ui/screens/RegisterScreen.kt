@@ -13,50 +13,137 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun RegisterScreen(onCreated: () -> Unit, onBack: () -> Unit) {
-    var name by remember { mutableStateOf("") };
-    var email by remember { mutableStateOf("") };
-    var password by remember { mutableStateOf("") };
-    var error by remember { mutableStateOf<String?>(null) }; Column(
-        Modifier
+fun RegisterScreen(
+    onCreated: () -> Unit,
+    onBack: () -> Unit
+) {
+
+    // Save the username when the screen is recreated.
+    var username by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    // Save the email address when the screen is recreated.
+    var email by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    // Keep the password in memory only.
+    var password by androidx.compose.runtime.remember {
+        mutableStateOf("")
+    }
+
+    // Save the validation error message.
+    var errorMessage by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    Column(
+        modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp), verticalArrangement = Arrangement.Center
+            .padding(24.dp),
+
+        verticalArrangement = Arrangement.Center
     ) {
-        Text("Créer un compte", style = MaterialTheme.typography.headlineMedium); OutlinedTextField(
-        name,
-        { name = it; error = null },
-        Modifier.fillMaxWidth(),
-        label = { Text("Nom d'utilisateur") }); OutlinedTextField(
-        email,
-        { email = it; error = null },
-        Modifier.fillMaxWidth(),
-        label = { Text("Adresse e-mail") }); OutlinedTextField(
-        password,
-        { password = it; error = null },
-        Modifier.fillMaxWidth(),
-        label = { Text("Mot de passe") },
-        visualTransformation = PasswordVisualTransformation(),
-        supportingText = { Text("6 caractères minimum") }); error?.let {
+
         Text(
-            it,
-            color = MaterialTheme.colorScheme.error
+            text = "Créer un compte",
+            style = MaterialTheme.typography.headlineMedium
         )
-    }; Button({
-        error = when {
-            name.isBlank() -> "Le nom d'utilisateur est obligatoire."; !email.contains("@") -> "L'adresse e-mail doit contenir un @."; password.length < 6 -> "Le mot de passe doit contenir au moins 6 caractères."; else -> {
-                onCreated(); null
-            }
+
+        OutlinedTextField(
+            value = username,
+            onValueChange = {
+                username = it
+                errorMessage = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Nom d'utilisateur")
+            },
+            singleLine = true
+        )
+
+        OutlinedTextField(
+            value = email,
+            onValueChange = {
+                email = it
+                errorMessage = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Adresse e-mail")
+            },
+            singleLine = true
+        )
+
+        OutlinedTextField(
+            value = password,
+            onValueChange = {
+                password = it
+                errorMessage = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Mot de passe")
+            },
+            visualTransformation = PasswordVisualTransformation(),
+            supportingText = {
+                Text("6 caractères minimum")
+            },
+            singleLine = true
+        )
+
+        errorMessage?.let { message ->
+
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error
+            )
         }
-    }, Modifier.fillMaxWidth()) { Text("Créer mon compte") }; TextButton(
-        onBack,
-        Modifier.fillMaxWidth()
-    ) { Text("Retour") }
+
+        Button(
+            onClick = {
+
+                errorMessage = when {
+
+                    username.isBlank() -> {
+                        "Le nom d'utilisateur est obligatoire."
+                    }
+
+                    !android.util.Patterns.EMAIL_ADDRESS
+                        .matcher(email.trim())
+                        .matches() -> {
+                        "Veuillez introduire une adresse e-mail valide."
+                    }
+
+                    password.length < 6 -> {
+                        "Le mot de passe doit contenir au moins 6 caractères."
+                    }
+
+                    else -> {
+                        onCreated()
+                        null
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Créer mon compte")
+        }
+
+        TextButton(
+            onClick = onBack,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Retour")
+        }
     }
 }

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -17,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -29,46 +32,124 @@ fun LoginScreen(
     onRegister: () -> Unit,
     onGuest: () -> Unit
 ) {
-    var email by remember { mutableStateOf("") };
-    var password by remember { mutableStateOf("") };
-    var error by remember { mutableStateOf<String?>(null) }; Column(
-        Modifier
+    // Preserve the email when the screen is recreated.
+    var email by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    // Keep the password in memory without saving it to the Android state bundle.
+    var password by remember {
+        mutableStateOf("")
+    }
+
+    // Preserve the validation error message.
+    var errorMessage by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    Column(
+        modifier = Modifier
             .fillMaxSize()
-            .padding(24.dp), verticalArrangement = Arrangement.Center
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center
     ) {
-        Text("GameVault", style = MaterialTheme.typography.headlineLarge); Text(
-        "Connexion",
-        style = MaterialTheme.typography.headlineMedium
-    ); Spacer(Modifier.height(20.dp)); OutlinedTextField(
-        email,
-        { email = it; error = null },
-        Modifier.fillMaxWidth(),
-        label = { Text("Adresse e-mail") }); Spacer(Modifier.height(10.dp)); OutlinedTextField(
-        password,
-        { password = it; error = null },
-        Modifier.fillMaxWidth(),
-        label = { Text("Mot de passe") },
-        visualTransformation = PasswordVisualTransformation()
-    ); error?.let {
         Text(
-            it,
-            color = MaterialTheme.colorScheme.error
+            text = "GameVault",
+            style = MaterialTheme.typography.headlineLarge
         )
-    }; Spacer(Modifier.height(16.dp)); Button({
-        error = when {
-            !email.contains("@") -> "L'adresse e-mail doit contenir un @."; password.length < 6 -> "Le mot de passe doit contenir au moins 6 caractères."; !onLogin(
-                email,
-                password
-            ) -> "Connexion impossible."; else -> {
-                onSuccess(); null
-            }
+
+        Text(
+            text = "Connexion",
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Spacer(
+            modifier = Modifier.height(20.dp)
+        )
+
+        OutlinedTextField(
+            value = email,
+            onValueChange = {
+                email = it
+                errorMessage = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Adresse e-mail")
+            },
+            singleLine = true
+        )
+
+        Spacer(
+            modifier = Modifier.height(10.dp)
+        )
+
+        OutlinedTextField(
+            value = password,
+            onValueChange = {
+                password = it
+                errorMessage = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Mot de passe")
+            },
+            visualTransformation = PasswordVisualTransformation(),
+            singleLine = true
+        )
+
+        errorMessage?.let { message ->
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error
+            )
         }
-    }, Modifier.fillMaxWidth()) { Text("Se connecter") }; TextButton(
-        onRegister,
-        Modifier.fillMaxWidth()
-    ) { Text("Créer un compte") }; OutlinedButton(
-        onGuest,
-        Modifier.fillMaxWidth()
-    ) { Text("Continuer comme invité") }
+
+        Spacer(
+            modifier = Modifier.height(16.dp)
+        )
+
+        Button(
+            onClick = {
+                errorMessage = when {
+                    !android.util.Patterns.EMAIL_ADDRESS
+                        .matcher(email.trim())
+                        .matches() -> {
+                        "Veuillez introduire une adresse e-mail valide."
+                    }
+
+                    password.length < 6 -> {
+                        "Le mot de passe doit contenir au moins 6 caractères."
+                    }
+
+                    !onLogin(email.trim(), password) -> {
+                        "Connexion impossible."
+                    }
+
+                    else -> {
+                        onSuccess()
+                        null
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Se connecter")
+        }
+
+        TextButton(
+            onClick = onRegister,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Créer un compte")
+        }
+
+        OutlinedButton(
+            onClick = onGuest,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Continuer comme invité")
+        }
     }
 }
