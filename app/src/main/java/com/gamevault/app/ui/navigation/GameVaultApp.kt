@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,6 +42,7 @@ fun GameVaultApp(
 
     val tabs = listOf(
         Dest("home", "Catalogue", Icons.Default.Home),
+        Dest("scan","Scanner", Icons.Default.QrCode2),
         Dest("collection", "Collection", Icons.Default.VideoLibrary),
         Dest("upcoming", "Sorties", Icons.Default.CalendarMonth),
         Dest("profile", "Profil", Icons.Default.Person)
@@ -162,6 +164,13 @@ fun GameVaultApp(
             // Catalogue screen.
             composable("home") {
                 HomeScreen(vm) { gameId ->
+                    nav.navigate("detail/$gameId")
+                }
+            }
+
+            // Barcode scanner screen
+            composable("scan"){
+                ScanScreen(vm) { gameId ->
                     nav.navigate("detail/$gameId")
                 }
             }

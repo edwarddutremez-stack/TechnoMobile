@@ -121,6 +121,8 @@ class GameVaultViewModel(
     }
 
     fun getGame(id: Int): Game? {
+        if(selectedGame?.id == id)
+            return selectedGame
         return games.firstOrNull { game ->
             game.id == id
         }

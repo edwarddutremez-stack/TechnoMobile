@@ -17,6 +17,16 @@ private val palette = listOf(
     0xFF51377A
 )
 
+private val platformWords = listOf(
+    " PS4",
+    " PS5",
+    " Playstation",
+    " Xbox",
+    " Nintendo",
+    " Switch",
+    " PC"
+)
+
 private fun RawgGame.toGame(): Game = Game(
     id = id,
     name = name,
@@ -184,11 +194,13 @@ class GameRepository {
     }
 
     suspend fun searchByCode(code: String): List<Game> {
-        val title = UpcClient.api.searchTitle(code)
-            .items?.firstOrNull()?.title
+        val item = UpcClient.api.searchTitle(code)
+            .items?.firstOrNull()
             ?: return emptyList()
 
-        val cleanedTitle = cleanTitle(title)
+        val title = item.title?: return emptyList()
+
+        val cleanedTitle = cleanTitle(title, item.brand)
 
         if (cleanedTitle.isBlank()) {
             return emptyList()
@@ -197,9 +209,29 @@ class GameRepository {
         return searchGames(cleanedTitle)
     }
 
-    private fun cleanTitle(title: String): String = title
-        .substringBefore(" - ")
-        .substringBefore(" (")
-        .substringBefore(" [")
-        .trim()
+    private fun cleanTitle(title: String, brand: String?): String{
+
+        var result = title
+        // 1. Remove the brand at the start
+        if(!brand.isNullOrBlank() && result.startsWith(brand, ignoreCase = true)){
+            val withoutBrand = result.substring(brand.length).trim()
+            if(withoutBrand.isNotBlank())
+                result = withoutBrand
+        }
+
+        // 2. Cut at the usual separators
+        result = result
+            .substringBefore(" - ")
+            .substringBefore(" (")
+            .substringBefore(" [")
+
+        // 3. Cut before the first platform
+        for(word in platformWords){
+            val index = result.indexOf(word, ignoreCase = true)
+            if (index > 0)
+                result = result.substring(0, index)
+        }
+
+        return result.trim()
+    }
 }

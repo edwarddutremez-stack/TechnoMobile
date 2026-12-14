@@ -5,5 +5,6 @@ data class UpcSearchResponse(
 )
 
 data class UpcItem(
-    val title: String?
+    val title: String?,
+    val brand: String?
 )
