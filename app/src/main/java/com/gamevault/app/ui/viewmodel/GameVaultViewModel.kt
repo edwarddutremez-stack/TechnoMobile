@@ -56,6 +56,10 @@ class GameVaultViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    var scanResults by mutableStateOf<List<Game>>(emptyList()); private set
+    var isScanLoading by mutableStateOf(false); private set
+    var scanError by mutableStateOf<String?>(null); private set
+
     var selectedGame by mutableStateOf<Game?>(null)
         private set
 
@@ -178,5 +182,23 @@ class GameVaultViewModel(
         selectedGame = null
         detailsError = null
         loadDetails(id)
+    }
+
+    fun searchByBarcode(code: String){
+        scanError = null
+        isScanLoading = true
+
+        viewModelScope.launch {
+            try {
+                scanResults = repository.searchByCode(code)
+
+            } catch (e: CancellationException){
+                throw e
+            } catch (e: Exception){
+                scanError = "Unable to load game with scan. Please retry."
+            } finally {
+                isScanLoading = false
+            }
+        }
     }
 }

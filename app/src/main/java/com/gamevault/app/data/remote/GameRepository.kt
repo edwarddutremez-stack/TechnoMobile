@@ -82,4 +82,20 @@ class GameRepository{
         return response.toGame()
 
     }
+
+    suspend fun searchByCode(code: String): List<Game>{
+
+        val title = UpcClient.api.searchTitle(code).items?.firstOrNull()?.title ?: return emptyList()
+        val cleanedTitle = cleanTitle(title)
+        if (cleanedTitle.isBlank())
+            return emptyList()
+        return searchGames(cleanedTitle)
+    }
+
+    private fun cleanTitle(title: String): String =
+         title
+                .substringBefore(" - ")
+                .substringBefore(" (")
+                .substringBefore(" [")
+                .trim()
 }
