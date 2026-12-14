@@ -1,28 +1,16 @@
 package com.gamevault.app.ui.screens
 
 import android.app.DatePickerDialog
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,11 +18,11 @@ import androidx.compose.ui.unit.dp
 import com.gamevault.app.data.local.CollectionEntity
 import com.gamevault.app.domain.model.GameStatus
 import com.gamevault.app.ui.viewmodel.GameVaultViewModel
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddCollectionScreen(
     id: Int,
@@ -46,60 +34,71 @@ fun AddCollectionScreen(
     val context = LocalContext.current
 
     val dateFormatter = remember {
-        SimpleDateFormat(
-            "dd/MM/yyyy",
-            Locale.getDefault()
+        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+    }
+
+    // Extract the available platforms returned by RAWG.
+    val availablePlatforms = remember(game.platform) {
+        game.platform.split(",")
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .sorted()
+            .ifEmpty { listOf("Inconnu") }
+    }
+
+    var selectedPlatform by rememberSaveable(id) {
+        mutableStateOf(
+            availablePlatforms.singleOrNull().orEmpty()
         )
     }
 
-    var purchaseDate by remember {
+    var purchaseDate by rememberSaveable {
         mutableStateOf("")
     }
 
-    var purchaseDateInMilliseconds by remember {
+    var purchaseDateInMilliseconds by rememberSaveable {
         mutableStateOf<Long?>(null)
     }
 
-    var purchasePrice by remember {
+    var purchasePrice by rememberSaveable {
         mutableStateOf("")
     }
 
-    var personalRating by remember {
+    var personalRating by rememberSaveable {
         mutableStateOf("5")
     }
 
-    var comment by remember {
+    var comment by rememberSaveable {
         mutableStateOf("")
     }
 
-    var selectedStatus by remember {
+    var selectedStatus by rememberSaveable {
         mutableStateOf(GameStatus.TO_PLAY)
     }
 
-    var statusMenuExpanded by remember {
-        mutableStateOf(false)
-    }
-
-    var errorMessage by remember {
+    var errorMessage by rememberSaveable {
         mutableStateOf<String?>(null)
     }
 
-    val currentDate = remember {
-        Calendar.getInstance()
+    var showConfirmation by rememberSaveable {
+        mutableStateOf(false)
     }
 
-    val datePickerDialog = remember {
-        DatePickerDialog(
+    fun openDatePicker() {
+        val currentDate = Calendar.getInstance()
+
+        purchaseDateInMilliseconds?.let {
+            currentDate.timeInMillis = it
+        }
+
+        val dialog = DatePickerDialog(
             context,
             { _, year, month, dayOfMonth ->
+
                 val selectedDate = Calendar.getInstance().apply {
-                    set(Calendar.YEAR, year)
-                    set(Calendar.MONTH, month)
-                    set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                    set(Calendar.HOUR_OF_DAY, 0)
-                    set(Calendar.MINUTE, 0)
-                    set(Calendar.SECOND, 0)
-                    set(Calendar.MILLISECOND, 0)
+                    clear()
+                    set(year, month, dayOfMonth)
                 }
 
                 purchaseDateInMilliseconds = selectedDate.timeInMillis
@@ -109,9 +108,10 @@ fun AddCollectionScreen(
             currentDate.get(Calendar.YEAR),
             currentDate.get(Calendar.MONTH),
             currentDate.get(Calendar.DAY_OF_MONTH)
-        ).apply {
-            datePicker.maxDate = System.currentTimeMillis()
-        }
+        )
+
+        dialog.datePicker.maxDate = System.currentTimeMillis()
+        dialog.show()
     }
 
     Column(
@@ -131,22 +131,26 @@ fun AddCollectionScreen(
             style = MaterialTheme.typography.titleLarge
         )
 
-        Text(
-            text = "${game.platform} • ${game.edition}"
-        )
+        Text("Édition : ${game.edition}")
+        Text("Éditeur : ${game.publisher}")
 
-        Text(
-            text = "Éditeur : ${game.publisher}"
+        // Select the platform on which the game is owned.
+        SelectionMenu(
+            label = "Plateforme",
+            selectedValue = selectedPlatform,
+            options = availablePlatforms,
+            onSelect = {
+                selectedPlatform = it
+                errorMessage = null
+            }
         )
 
         OutlinedButton(
-            onClick = {
-                datePickerDialog.show()
-            },
+            onClick = { openDatePicker() },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = if (purchaseDate.isBlank()) {
+                if (purchaseDate.isBlank()) {
                     "Choisir la date d'achat"
                 } else {
                     "Date d'achat : $purchaseDate"
@@ -162,32 +166,22 @@ fun AddCollectionScreen(
 
         OutlinedTextField(
             value = purchasePrice,
-            onValueChange = { newValue ->
-                val filteredValue = newValue.filter { character ->
-                    character.isDigit() ||
-                            character == ',' ||
-                            character == '.'
+            onValueChange = { value ->
+                val filtered = value.filter {
+                    it.isDigit() || it == ',' || it == '.'
                 }
 
-                val separatorCount = filteredValue.count { character ->
-                    character == ',' || character == '.'
-                }
-
-                if (separatorCount <= 1) {
-                    purchasePrice = filteredValue
+                if (filtered.count { it == ',' || it == '.' } <= 1) {
+                    purchasePrice = filtered
                 }
 
                 errorMessage = null
             },
             modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(text = "Prix payé")
-            },
-            suffix = {
-                Text(text = "€")
-            },
+            label = { Text("Prix payé") },
+            suffix = { Text("€") },
             supportingText = {
-                Text(text = "Le prix doit être supérieur ou égal à 0 €.")
+                Text("Le prix doit être supérieur ou égal à 0 €.")
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Decimal
@@ -195,59 +189,32 @@ fun AddCollectionScreen(
             singleLine = true
         )
 
-        Box(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            OutlinedButton(
-                onClick = {
-                    statusMenuExpanded = true
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Statut : ${selectedStatus.label}"
-                )
-            }
-
-            DropdownMenu(
-                expanded = statusMenuExpanded,
-                onDismissRequest = {
-                    statusMenuExpanded = false
-                }
-            ) {
-                GameStatus.entries.forEach { status ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(text = status.label)
-                        },
-                        onClick = {
-                            selectedStatus = status
-                            statusMenuExpanded = false
-                        }
-                    )
+        SelectionMenu(
+            label = "Statut",
+            selectedValue = selectedStatus.label,
+            options = GameStatus.entries.map { it.label },
+            onSelect = { value ->
+                selectedStatus = GameStatus.entries.first {
+                    it.label == value
                 }
             }
-        }
+        )
 
         OutlinedTextField(
             value = personalRating,
-            onValueChange = { newValue ->
-                val filteredValue = newValue.filter { character ->
-                    character.isDigit()
-                }
+            onValueChange = { value ->
+                val filtered = value.filter { it.isDigit() }
 
-                if (filteredValue.length <= 1) {
-                    personalRating = filteredValue
+                if (filtered.length <= 1) {
+                    personalRating = filtered
                 }
 
                 errorMessage = null
             },
             modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(text = "Note personnelle")
-            },
+            label = { Text("Note personnelle") },
             supportingText = {
-                Text(text = "La note doit être comprise entre 1 et 5.")
+                Text("La note doit être comprise entre 1 et 5.")
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
@@ -257,34 +224,34 @@ fun AddCollectionScreen(
 
         OutlinedTextField(
             value = comment,
-            onValueChange = { newValue ->
-                if (newValue.length <= 500) {
-                    comment = newValue
+            onValueChange = {
+                if (it.length <= 500) {
+                    comment = it
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            label = {
-                Text(text = "Commentaire facultatif")
-            },
+            label = { Text("Commentaire facultatif") },
             supportingText = {
-                Text(text = "${comment.length}/500 caractères")
+                Text("${comment.length}/500 caractères")
             },
             minLines = 3,
             maxLines = 6
         )
 
-        errorMessage?.let { message ->
+        errorMessage?.let {
             Text(
-                text = message,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium
+                text = it,
+                color = MaterialTheme.colorScheme.error
             )
         }
 
+        // Validate the form before opening the confirmation dialog.
         Button(
             onClick = {
-                val normalizedPrice = purchasePrice.replace(',', '.')
-                val parsedPrice = normalizedPrice.toDoubleOrNull()
+                val parsedPrice = purchasePrice
+                    .replace(',', '.')
+                    .toDoubleOrNull()
+
                 val parsedRating = personalRating.toIntOrNull()
 
                 val todayAtMidnight = Calendar.getInstance().apply {
@@ -295,78 +262,221 @@ fun AddCollectionScreen(
                 }.timeInMillis
 
                 errorMessage = when {
-                    purchaseDateInMilliseconds == null -> {
+                    selectedPlatform !in availablePlatforms ->
+                        "Veuillez sélectionner une plateforme."
+
+                    purchaseDateInMilliseconds == null ->
                         "Veuillez choisir une date d'achat."
-                    }
 
-                    purchaseDateInMilliseconds!! > todayAtMidnight -> {
+                    purchaseDateInMilliseconds!! > todayAtMidnight ->
                         "La date d'achat ne peut pas être dans le futur."
-                    }
 
-                    purchasePrice.isBlank() -> {
+                    purchasePrice.isBlank() ->
                         "Veuillez introduire le prix payé."
-                    }
 
-                    parsedPrice == null -> {
+                    parsedPrice == null || !parsedPrice.isFinite() ->
                         "Le prix introduit n'est pas valide."
-                    }
 
-                    parsedPrice < 0.0 -> {
+                    parsedPrice < 0.0 ->
                         "Le prix ne peut pas être négatif."
-                    }
 
-                    parsedPrice > 100_000.0 -> {
+                    parsedPrice > 100_000.0 ->
                         "Le prix introduit est trop élevé."
-                    }
 
-                    parsedRating == null -> {
-                        "Veuillez introduire une note."
-                    }
-
-                    parsedRating !in 1..5 -> {
+                    parsedRating == null || parsedRating !in 1..5 ->
                         "La note doit être comprise entre 1 et 5."
-                    }
 
-                    else -> {
-                        null
-                    }
+                    else -> null
                 }
 
-                if (
-                    errorMessage == null &&
-                    parsedPrice != null &&
-                    parsedRating != null
-                ) {
-                    vm.save(
-                        CollectionEntity(
-                            gameId = game.id,
-                            gameName = game.name,
-                            platform = game.platform,
-                            edition = game.edition,
-                            publisher = game.publisher,
-                            purchaseDate = purchaseDate,
-                            purchasePrice = parsedPrice,
-                            status = selectedStatus.name,
-                            personalRating = parsedRating,
-                            comment = comment.trim(),
-                            color = game.color
-                        )
-                    )
-
-                    onSaved()
+                if (errorMessage == null) {
+                    showConfirmation = true
                 }
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(text = "Enregistrer dans ma collection")
+            Text("Enregistrer dans ma collection")
         }
 
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(text = "Annuler")
+            Text("Annuler")
         }
     }
 
+    if (showConfirmation) {
+        val parsedPrice = purchasePrice
+            .replace(',', '.')
+            .toDoubleOrNull()
+
+        val parsedRating = personalRating.toIntOrNull()
+
+        if (
+            parsedPrice != null &&
+            parsedRating != null &&
+            selectedPlatform in availablePlatforms
+        ) {
+            val entry = CollectionEntity(
+                gameId = game.id,
+                gameName = game.name,
+                platform = selectedPlatform,
+                edition = game.edition,
+                publisher = game.publisher,
+                purchaseDate = purchaseDate,
+                purchasePrice = parsedPrice,
+                status = selectedStatus.name,
+                personalRating = parsedRating,
+                comment = comment.trim(),
+                color = game.color
+            )
+
+            AddConfirmationDialog(
+                entry = entry,
+                statusLabel = selectedStatus.label,
+                onDismiss = {
+                    showConfirmation = false
+                },
+                onConfirm = {
+                    showConfirmation = false
+                    vm.save(entry)
+                    onSaved()
+                }
+            )
+        }
+    }
+}
+
+// Reusable dropdown menu for selecting a form value.
+@Composable
+private fun SelectionMenu(
+    label: String,
+    selectedValue: String,
+    options: List<String>,
+    onSelect: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = if (selectedValue.isBlank()) {
+                    "Choisir une plateforme"
+                } else {
+                    "$label : $selectedValue"
+                },
+                modifier = Modifier.weight(1f)
+            )
+
+            Icon(
+                imageVector = Icons.Default.ArrowDropDown,
+                contentDescription = null
+            )
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelect(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+// Display the game information before saving it.
+@Composable
+private fun AddConfirmationDialog(
+    entry: CollectionEntity,
+    statusLabel: String,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    val formattedPrice = NumberFormat
+        .getCurrencyInstance(Locale("fr", "BE"))
+        .format(entry.purchasePrice)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Icon(
+                imageVector = Icons.Default.VideoLibrary,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+        title = {
+            Text("Confirmer l'ajout")
+        },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(
+                    rememberScrollState()
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(
+                    text = entry.gameName,
+                    style = MaterialTheme.typography.titleLarge
+                )
+
+                Text("Veuillez vérifier les informations avant de confirmer l'ajout.")
+
+                HorizontalDivider()
+
+                SummaryItem("Plateforme", entry.platform)
+                SummaryItem("Édition", entry.edition)
+                SummaryItem("Éditeur", entry.publisher)
+                SummaryItem("Date d'achat", entry.purchaseDate)
+                SummaryItem("Prix payé", formattedPrice)
+                SummaryItem("Statut", statusLabel)
+                SummaryItem("Note personnelle", "${entry.personalRating}/5")
+
+                SummaryItem(
+                    "Commentaire",
+                    entry.comment.ifBlank { "Aucun commentaire" }
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = onConfirm) {
+                Text("Confirmer")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Modifier")
+            }
+        }
+    )
+}
+
+@Composable
+private fun SummaryItem(label: String, value: String) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }

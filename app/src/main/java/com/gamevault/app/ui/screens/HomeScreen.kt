@@ -1,22 +1,12 @@
 package com.gamevault.app.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,27 +15,47 @@ import com.gamevault.app.ui.components.GameCard
 import com.gamevault.app.ui.viewmodel.GameVaultViewModel
 
 @Composable
-fun HomeScreen(vm: GameVaultViewModel, onOpen: (Int) -> Unit) {
+fun HomeScreen(
+    vm: GameVaultViewModel,
+    onOpen: (Int) -> Unit
+) {
     Column(
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
             .padding(16.dp)
     ) {
         Text(
-            "Catalogue",
+            text = "Catalogue",
             style = MaterialTheme.typography.headlineMedium
-        ); OutlinedTextField(
-        vm.search,
-        vm::updateSearch,
-        Modifier.fillMaxWidth(),
-        label = { Text("Rechercher un jeu, une plateforme ou un genre") },
-        leadingIcon = {
-            Icon(
-                Icons.Default.Search,
-                null
-            )
-        })
+        )
 
+        OutlinedTextField(
+            value = vm.search,
+            onValueChange = vm::updateSearch,
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Rechercher un jeu, une plateforme ou un genre")
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null
+                )
+            },
+            trailingIcon = {
+                if (vm.search.isNotEmpty()) {
+                    IconButton(
+                        onClick = { vm.updateSearch("") }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Effacer la recherche"
+                        )
+                    }
+                }
+            },
+            singleLine = true
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -58,21 +68,41 @@ fun HomeScreen(vm: GameVaultViewModel, onOpen: (Int) -> Unit) {
                     CircularProgressIndicator()
                 }
             }
-            vm.errorMessage != null -> Text("${vm.errorMessage}", color = MaterialTheme.colorScheme.error)
+
+            vm.errorMessage != null -> {
+                Text(
+                    text = vm.errorMessage.orEmpty(),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
             else -> {
-                when {
-                    vm.filteredGames.size > 1 -> Text("Jeux du catalogue RAWG :", style = MaterialTheme.typography.titleLarge)
-                    vm.filteredGames.size == 1 -> Text("Jeu du catalogue RAWG :", style = MaterialTheme.typography.titleLarge)
-                    vm.filteredGames.isEmpty() -> Text("Aucun jeu trouvé à partir de votre recherche", style = MaterialTheme.typography.titleLarge)
+                val title = when (vm.filteredGames.size) {
+                    0 -> "Aucun jeu trouvé à partir de votre recherche"
+                    1 -> "Jeu du catalogue RAWG :"
+                    else -> "Jeux du catalogue RAWG :"
                 }
+
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge
+                )
+
                 Spacer(Modifier.height(10.dp))
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     items(
-                        vm.filteredGames,
-                        key = { it.id }) { g -> GameCard(g) { onOpen(g.id) } }
+                        items = vm.filteredGames,
+                        key = { it.id }
+                    ) { game ->
+                        GameCard(game) {
+                            onOpen(game.id)
+                        }
+                    }
                 }
             }
         }
-
     }
 }
