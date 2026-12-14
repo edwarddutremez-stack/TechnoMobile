@@ -86,4 +86,7 @@ dependencies {
 
     // Coil for loading remote game cover images.
     implementation("io.coil-kt:coil-compose:2.7.0")
+
+    // Google Code Scanner : barcode scanning without camera permission
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

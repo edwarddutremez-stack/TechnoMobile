@@ -27,9 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.gamevault.app.ui.components.GameCard
 import com.gamevault.app.ui.viewmodel.GameVaultViewModel
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 @Composable
 fun ScanScreen(
@@ -38,6 +40,7 @@ fun ScanScreen(
 ){
     var code by remember { mutableStateOf("") }
     var hasSearched by remember { mutableStateOf(false) }
+    val contexte = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -45,7 +48,7 @@ fun ScanScreen(
             .padding(16.dp)
     ) {
         Text(
-            text = "Scanner un jeu",
+            text = "Scan a game",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -53,7 +56,7 @@ fun ScanScreen(
             value = code,
             onValueChange = {code = it},
             modifier = Modifier.fillMaxWidth(),
-            label = {Text("Code-barres (12 ou 13 chiffres)")},
+            label = {Text("Barcode (12 or 13 digits)")},
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Default.Search,
@@ -74,6 +77,7 @@ fun ScanScreen(
             }
         )
 
+
         Spacer(modifier = Modifier.height(10.dp))
 
         Button(
@@ -84,14 +88,34 @@ fun ScanScreen(
             modifier = Modifier.fillMaxWidth(),
             enabled = code.isNotEmpty()
         ) {
-            Text("Recherche jeu")
+            Text("Search")
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                val scanner = GmsBarcodeScanning.getClient(contexte) // get scanner
+                scanner.startScan() // open camera
+                    .addOnSuccessListener { barcode ->
+                        val scanned = barcode.rawValue
+                        if (scanned != null){
+                            code = scanned
+                            hasSearched = true
+                            vm.searchByBarcode(code)
+                        }
+                    }
+            }
+        ) {
+            Text("Scan a barcode")
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
         when{
             !hasSearched -> {
-                Text("Scannez ou entrez un code-barre")
+                Text("Scan or enter a barcode")
             }
             vm.isScanLoading ->{
                 Box(
@@ -103,13 +127,13 @@ fun ScanScreen(
             }
             !vm.scanError.isNullOrEmpty() -> {
                 Text(
-                    text = vm.scanError?: "Erreur lors du chargement de votre jeu. Veuillez réessayer ultérieurement",
+                    text = vm.scanError?: "Error while loading the game. Please try again later.",
                     color = MaterialTheme.colorScheme.error
                 )
             }
             vm.scanResults.isEmpty() -> {
                 Text(
-                    text = "Aucun jeu trouvé pour ce code barre ($code)",
+                    text = "No game found for this barcode ($code)",
                     style = MaterialTheme.typography.titleLarge
                 )
             }
