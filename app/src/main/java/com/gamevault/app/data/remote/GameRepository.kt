@@ -1,20 +1,13 @@
 package com.gamevault.app.data.remote
 
-import com.gamevault.app.domain.model.Game
-
 import com.gamevault.app.BuildConfig
+import com.gamevault.app.domain.model.Game
+import com.gamevault.app.domain.model.UpcomingGame
+import com.gamevault.app.domain.model.UpcomingPage
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
-/*
-Repository : point d'accès unique aux jeux vidéos de RAWG.
-Il pose les questions à l'API
-puis convertit les réponses RAWG en Game,
-pour que le reste de l'appli n'ait jamais à s'occuper de RAWG
- */
-
-/*
-Couleur utilisées quand un jeu n'a pas de jaquette (mêmes que les jeux de LocalData)
-un jeu = une couleur
- */
 private val palette = listOf(
     0xFF315C7A,
     0xFF7A312F,
@@ -24,12 +17,15 @@ private val palette = listOf(
     0xFF51377A
 )
 
-// Convertis un jeu de la recherche RAWG en Game
 private fun RawgGame.toGame(): Game = Game(
     id = id,
     name = name,
-    platform = platforms.orEmpty().joinToString(", ") {it.platform.name}.ifBlank {  "Inconnu"},
-    genre = genres.orEmpty().joinToString(", ") { it.name }.ifBlank { "Inconnu" },
+    platform = platforms.orEmpty()
+        .joinToString(", ") { it.platform.name }
+        .ifBlank { "Inconnu" },
+    genre = genres.orEmpty()
+        .joinToString(", ") { it.name }
+        .ifBlank { "Inconnu" },
     releaseYear = released?.take(4)?.toIntOrNull() ?: 0,
     description = "",
     rating = rating,
@@ -39,63 +35,171 @@ private fun RawgGame.toGame(): Game = Game(
     imageUrl = backgroundImage
 )
 
-// Convertis la fiche détaillée RAWG en Game
-private fun RawgGameDetails.toGame() : Game = Game(
+private fun RawgGameDetails.toGame(): Game = Game(
     id = id,
     name = name,
-    platform = platforms.orEmpty().joinToString(", ") {it.platform.name}.ifBlank { "Inconnu" },
-    genre = genres.orEmpty().joinToString(", ") { it.name }.ifBlank { "Inconnu" },
+    platform = platforms.orEmpty()
+        .joinToString(", ") { it.platform.name }
+        .ifBlank { "Inconnu" },
+    genre = genres.orEmpty()
+        .joinToString(", ") { it.name }
+        .ifBlank { "Inconnu" },
     releaseYear = released?.take(4)?.toIntOrNull() ?: 0,
     description = descriptionRaw ?: "",
     rating = rating,
     price = 0.0,
     color = palette[id % palette.size],
-    publisher = publishers?.firstOrNull()?.name ?: "Editeur inconnu",
+    publisher = publishers?.firstOrNull()?.name
+        ?: "Editeur inconnu",
     imageUrl = backgroundImage
 )
 
-// Classe que le viewModel utilisera pour obtenir des jeux
-class GameRepository{
+class GameRepository {
 
-    // cherches des jeux et les renvoient sous forme de Game.
-    suspend fun searchGames(texte: String): List<Game> {
+    suspend fun searchGames(text: String): List<Game> {
+        val query = text.ifBlank { null }
 
-        val recherche = texte.ifBlank { null }
         val response = RawgClient.api.searchGames(
             key = BuildConfig.RAWG_API_KEY,
-            search = recherche,
+            search = query,
             platforms = null,
-            ordering = if(recherche == null) "-added" else null,
+            ordering = if (query == null) "-added" else null,
             searchPrecise = true,
             pageSize = 20
         )
+
         return response.results.map { it.toGame() }
     }
 
-    suspend fun getGameDetails(id: Int): Game{
-
+    suspend fun getGameDetails(id: Int): Game {
         val response = RawgClient.api.getGameDetails(
             id = id,
             key = BuildConfig.RAWG_API_KEY
         )
 
         return response.toGame()
-
     }
 
-    suspend fun searchByCode(code: String): List<Game>{
+    suspend fun getUpcomingGames(
+        year: Int,
+        month: Int,
+        page: Int = 1
+    ): UpcomingPage {
 
-        val title = UpcClient.api.searchTitle(code).items?.firstOrNull()?.title ?: return emptyList()
+        val dateFormatter = SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.US
+        ).apply {
+            isLenient = false
+        }
+
+        val today = Calendar.getInstance()
+
+        // Calculate the first day of the selected month.
+        val startCalendar = Calendar.getInstance().apply {
+            clear()
+            set(year, month - 1, 1)
+        }
+
+        // Calculate the last day of the selected month.
+        val endCalendar = startCalendar.clone() as Calendar
+
+        endCalendar.set(
+            Calendar.DAY_OF_MONTH,
+            endCalendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+        )
+
+        val todayDate = dateFormatter.format(today.time)
+
+        val firstDay = dateFormatter.format(startCalendar.time)
+
+        val startDate = maxOf(firstDay, todayDate)
+
+        val endDate = dateFormatter.format(endCalendar.time)
+
+        if (startDate > endDate) {
+            return UpcomingPage(
+                games = emptyList(),
+                hasMore = false
+            )
+        }
+
+        // Retrieve games released within the selected period.
+        val response = RawgClient.api.getUpcomingGames(
+            key = BuildConfig.RAWG_API_KEY,
+            dates = "$startDate,$endDate",
+            page = page
+        )
+
+        val games = response.results.mapNotNull { game ->
+
+            val releaseDate = game.released
+                ?: return@mapNotNull null
+
+            if (!isValidDate(releaseDate)) {
+                return@mapNotNull null
+            }
+
+            if (releaseDate !in startDate..endDate) {
+                return@mapNotNull null
+            }
+
+            UpcomingGame(
+                id = game.id,
+                name = game.name,
+                releaseDate = releaseDate,
+                platform = game.platforms.orEmpty()
+                    .joinToString(", ") { it.platform.name }
+                    .ifBlank { "Inconnu" },
+                publisher = "Editeur inconnu",
+                color = palette[game.id % palette.size],
+                imageUrl = game.backgroundImage
+            )
+        }
+
+        return UpcomingPage(
+            games = games
+                .distinctBy { it.id }
+                .sortedBy { it.releaseDate },
+            hasMore = !response.next.isNullOrBlank()
+        )
+    }
+
+    // Validate the date returned by the API.
+    private fun isValidDate(value: String): Boolean {
+        val formatter = SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.US
+        ).apply {
+            isLenient = false
+        }
+
+        return try {
+            val date = formatter.parse(value)
+
+            date != null && formatter.format(date) == value
+        } catch (exception: java.text.ParseException) {
+            false
+        }
+    }
+
+    suspend fun searchByCode(code: String): List<Game> {
+        val title = UpcClient.api.searchTitle(code)
+            .items?.firstOrNull()?.title
+            ?: return emptyList()
+
         val cleanedTitle = cleanTitle(title)
-        if (cleanedTitle.isBlank())
+
+        if (cleanedTitle.isBlank()) {
             return emptyList()
+        }
+
         return searchGames(cleanedTitle)
     }
 
-    private fun cleanTitle(title: String): String =
-         title
-                .substringBefore(" - ")
-                .substringBefore(" (")
-                .substringBefore(" [")
-                .trim()
+    private fun cleanTitle(title: String): String = title
+        .substringBefore(" - ")
+        .substringBefore(" (")
+        .substringBefore(" [")
+        .trim()
 }

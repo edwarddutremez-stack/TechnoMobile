@@ -16,9 +16,9 @@ data class Game(
 )
 
 enum class GameStatus(val label: String) {
-    TO_PLAY("À commencer"), IN_PROGRESS("En cours"), COMPLETED(
-        "Terminé"
-    )
+    TO_PLAY("À commencer"),
+    IN_PROGRESS("En cours"),
+    COMPLETED("Terminé")
 }
 
 data class UpcomingGame(
@@ -27,5 +27,12 @@ data class UpcomingGame(
     val releaseDate: String,
     val platform: String,
     val publisher: String,
-    val color: Long
+    val color: Long,
+    val imageUrl: String? = null
+)
+
+// Represents a page of upcoming games.
+data class UpcomingPage(
+    val games: List<UpcomingGame>,
+    val hasMore: Boolean
 )

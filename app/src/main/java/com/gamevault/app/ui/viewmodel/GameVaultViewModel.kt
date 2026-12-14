@@ -7,10 +7,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gamevault.app.GameVaultApplication
-import com.gamevault.app.data.LocalData
 import com.gamevault.app.data.local.CollectionEntity
 import com.gamevault.app.data.remote.GameRepository
 import com.gamevault.app.domain.model.Game
+import com.gamevault.app.domain.model.UpcomingGame
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -31,8 +31,27 @@ class GameVaultViewModel(
     var games by mutableStateOf<List<Game>>(emptyList())
         private set
 
-    // Temporary upcoming games.
-    val upcoming = LocalData.upcoming
+    var upcoming by mutableStateOf<List<UpcomingGame>>(emptyList())
+        private set
+
+    var upcomingYear by mutableStateOf(0)
+        private set
+
+    var upcomingMonth by mutableStateOf(0)
+        private set
+
+    var isUpcomingLoading by mutableStateOf(false)
+        private set
+
+    var upcomingError by mutableStateOf<String?>(null)
+        private set
+
+    var hasMoreUpcoming by mutableStateOf(false)
+        private set
+
+    private var upcomingPage = 1
+    private var upcomingRequestId = 0
+    private var upcomingJob: Job? = null
 
     // Keep the collection updated across all screens.
     val collection = dao.observeAll().stateIn(
@@ -56,9 +75,14 @@ class GameVaultViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
-    var scanResults by mutableStateOf<List<Game>>(emptyList()); private set
-    var isScanLoading by mutableStateOf(false); private set
-    var scanError by mutableStateOf<String?>(null); private set
+    var scanResults by mutableStateOf<List<Game>>(emptyList())
+        private set
+
+    var isScanLoading by mutableStateOf(false)
+        private set
+
+    var scanError by mutableStateOf<String?>(null)
+        private set
 
     var selectedGame by mutableStateOf<Game?>(null)
         private set
@@ -70,7 +94,6 @@ class GameVaultViewModel(
         private set
 
     private var searchJob: Job? = null
-
     private var detailsJob: Job? = null
 
     init {
@@ -124,7 +147,7 @@ class GameVaultViewModel(
         loggedIn = false
     }
 
-    // Save a game without replacing an existing entry.
+    // Save a game in the local collection.
     fun save(entry: CollectionEntity) {
         viewModelScope.launch {
             dao.insert(entry)
@@ -143,11 +166,14 @@ class GameVaultViewModel(
 
         try {
             games = repository.searchGames(query)
+
         } catch (exception: CancellationException) {
             throw exception
+
         } catch (exception: Exception) {
             errorMessage =
                 "Unable to load games. Check your internet connection."
+
         } finally {
             isLoading = false
         }
@@ -167,11 +193,14 @@ class GameVaultViewModel(
         detailsJob = viewModelScope.launch {
             try {
                 selectedGame = repository.getGameDetails(id)
+
             } catch (exception: CancellationException) {
                 throw exception
+
             } catch (exception: Exception) {
                 detailsError =
                     "Unable to load game details. Please try again."
+
             } finally {
                 isDetailsLoading = false
             }
@@ -181,10 +210,107 @@ class GameVaultViewModel(
     fun retryDetails(id: Int) {
         selectedGame = null
         detailsError = null
+
         loadDetails(id)
     }
 
-    fun searchByBarcode(code: String){
+    // Load upcoming games for the selected year and month.
+    fun loadUpcoming(
+        year: Int,
+        month: Int
+    ) {
+        if (upcomingYear == year && upcomingMonth == month) {
+            return
+        }
+
+        upcomingRequestId += 1
+        upcomingJob?.cancel()
+
+        upcomingYear = year
+        upcomingMonth = month
+
+        upcoming = emptyList()
+        upcomingPage = 1
+        hasMoreUpcoming = false
+        upcomingError = null
+        isUpcomingLoading = false
+
+        loadUpcomingPage(year, month)
+    }
+
+    // Load the next page of upcoming games.
+    fun loadMoreUpcoming() {
+        if (hasMoreUpcoming && !isUpcomingLoading) {
+            loadUpcomingPage(
+                year = upcomingYear,
+                month = upcomingMonth
+            )
+        }
+    }
+
+    // Retry the last failed request.
+    fun retryUpcoming() {
+        if (
+            !isUpcomingLoading &&
+            upcomingYear > 0 &&
+            upcomingMonth in 1..12
+        ) {
+            loadUpcomingPage(
+                year = upcomingYear,
+                month = upcomingMonth
+            )
+        }
+    }
+
+    private fun loadUpcomingPage(
+        year: Int,
+        month: Int
+    ) {
+        val requestId = ++upcomingRequestId
+        val page = upcomingPage
+
+        isUpcomingLoading = true
+        upcomingError = null
+
+        upcomingJob = viewModelScope.launch {
+            try {
+                val result = repository.getUpcomingGames(
+                    year = year,
+                    month = month,
+                    page = page
+                )
+
+                // Ignore responses from an outdated request.
+                if (upcomingRequestId == requestId) {
+
+                    upcoming = (upcoming + result.games)
+                        .distinctBy { it.id }
+                        .sortedBy { it.releaseDate }
+
+                    hasMoreUpcoming = result.hasMore
+                    upcomingPage = page + 1
+                }
+
+            } catch (exception: CancellationException) {
+                throw exception
+
+            } catch (exception: Exception) {
+
+                if (upcomingRequestId == requestId) {
+                    upcomingError =
+                        "Impossible de charger les sorties. Réessayez."
+                }
+
+            } finally {
+
+                if (upcomingRequestId == requestId) {
+                    isUpcomingLoading = false
+                }
+            }
+        }
+    }
+
+    fun searchByBarcode(code: String) {
         scanError = null
         isScanLoading = true
 
@@ -192,10 +318,13 @@ class GameVaultViewModel(
             try {
                 scanResults = repository.searchByCode(code)
 
-            } catch (e: CancellationException){
-                throw e
-            } catch (e: Exception){
-                scanError = "Unable to load game with scan. Please retry."
+            } catch (exception: CancellationException) {
+                throw exception
+
+            } catch (exception: Exception) {
+                scanError =
+                    "Unable to load game with scan. Please retry."
+
             } finally {
                 isScanLoading = false
             }

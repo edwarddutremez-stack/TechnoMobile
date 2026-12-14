@@ -56,9 +56,7 @@ fun GameVaultApp(
 ) {
 
     val nav = rememberNavController()
-
     val entry by nav.currentBackStackEntryAsState()
-
     val route = entry?.destination?.route
 
     // Snackbar state used to display confirmation messages.
@@ -66,7 +64,6 @@ fun GameVaultApp(
         SnackbarHostState()
     }
 
-    // Coroutine scope used to display the snackbar.
     val coroutineScope = rememberCoroutineScope()
 
     val tabs = listOf(
@@ -94,7 +91,9 @@ fun GameVaultApp(
 
     // Navigate directly to the catalogue.
     fun navigateToCatalogue() {
+
         nav.navigate("home") {
+
             popUpTo("home") {
                 inclusive = false
             }
@@ -106,7 +105,6 @@ fun GameVaultApp(
 
     Scaffold(
 
-        // Display snackbar messages.
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState
@@ -118,6 +116,7 @@ fun GameVaultApp(
             if (route != "login" && route != "register") {
 
                 TopAppBar(
+
                     title = {
                         Text("GameVault")
                     },
@@ -180,6 +179,7 @@ fun GameVaultApp(
                     tabs.forEach { destination ->
 
                         NavigationBarItem(
+
                             selected = route == destination.route,
 
                             onClick = {
@@ -247,7 +247,9 @@ fun GameVaultApp(
             // Upcoming releases screen.
             composable("upcoming") {
 
-                UpcomingScreen(vm)
+                UpcomingScreen(
+                    vm = vm
+                )
             }
 
             // Profile screen.
@@ -294,7 +296,9 @@ fun GameVaultApp(
             composable("register") {
 
                 RegisterScreen(
+
                     onCreated = {
+
                         nav.popBackStack(
                             "login",
                             false
@@ -365,10 +369,8 @@ fun GameVaultApp(
 
                     onSaved = {
 
-                        // Return to the catalogue after saving.
                         navigateToCatalogue()
 
-                        // Display a confirmation message.
                         coroutineScope.launch {
 
                             snackbarHostState.showSnackbar(
