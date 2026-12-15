@@ -1,5 +1,6 @@
 package com.gamevault.app.ui.screens
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -91,7 +92,13 @@ fun CollectionScreen(vm: GameVaultViewModel) {
         ) {
             items(shown, key = { it.gameId }) { game ->
 
-                Card(modifier = Modifier.fillMaxWidth()) {
+                Card(modifier = Modifier
+                        .fillMaxWidth()
+                        .animateItem(
+                            fadeOutSpec = tween(600),
+                            placementSpec = tween(600)
+                        )
+                ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
