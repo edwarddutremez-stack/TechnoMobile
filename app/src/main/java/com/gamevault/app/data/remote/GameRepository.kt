@@ -32,16 +32,16 @@ private fun RawgGame.toGame(): Game = Game(
     name = name,
     platform = platforms.orEmpty()
         .joinToString(", ") { it.platform.name }
-        .ifBlank { "Inconnu" },
+        .ifBlank { "Unknown" },
     genre = genres.orEmpty()
         .joinToString(", ") { it.name }
-        .ifBlank { "Inconnu" },
+        .ifBlank { "Unknown" },
     releaseYear = released?.take(4)?.toIntOrNull() ?: 0,
     description = "",
     rating = rating,
     price = 0.0,
     color = palette[id % palette.size],
-    publisher = "Editeur inconnu",
+    publisher = "Unknown publisher",
     imageUrl = backgroundImage
 )
 
@@ -50,17 +50,17 @@ private fun RawgGameDetails.toGame(): Game = Game(
     name = name,
     platform = platforms.orEmpty()
         .joinToString(", ") { it.platform.name }
-        .ifBlank { "Inconnu" },
+        .ifBlank { "Unknown" },
     genre = genres.orEmpty()
         .joinToString(", ") { it.name }
-        .ifBlank { "Inconnu" },
+        .ifBlank { "Unknown" },
     releaseYear = released?.take(4)?.toIntOrNull() ?: 0,
     description = descriptionRaw ?: "",
     rating = rating,
     price = 0.0,
     color = palette[id % palette.size],
     publisher = publishers?.firstOrNull()?.name
-        ?: "Editeur inconnu",
+        ?: "Unknown publisher",
     imageUrl = backgroundImage
 )
 
@@ -160,8 +160,8 @@ class GameRepository {
                 releaseDate = releaseDate,
                 platform = game.platforms.orEmpty()
                     .joinToString(", ") { it.platform.name }
-                    .ifBlank { "Inconnu" },
-                publisher = "Editeur inconnu",
+                    .ifBlank { "Unknown" },
+                publisher = "Unknown publisher",
                 color = palette[game.id % palette.size],
                 imageUrl = game.backgroundImage
             )

@@ -75,7 +75,7 @@ fun DetailScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Impossible de charger les détails du jeu.",
+                    text = "Unable to load the game details.",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -89,13 +89,13 @@ fun DetailScreen(
                         vm.retryDetails(id)
                     }
                 ) {
-                    Text("Réessayer")
+                    Text("Retry")
                 }
 
                 OutlinedButton(
                     onClick = onBack
                 ) {
-                    Text("Retour")
+                    Text("Back")
                 }
             }
         }
@@ -157,22 +157,22 @@ fun DetailScreen(
                     style = MaterialTheme.typography.headlineLarge
                 )
 
-                Text("Plateformes : ${game.platform}")
+                Text("Platforms: ${game.platform}")
 
-                Text("Genres : ${game.genre}")
+                Text("Genres: ${game.genre}")
 
                 Text(
                     if (game.releaseYear > 0) {
-                        "Année de sortie : ${game.releaseYear}"
+                        "Release year: ${game.releaseYear}"
                     } else {
-                        "Date de sortie inconnue"
+                        "Unknown release date"
                     }
                 )
 
-                Text("Éditeur : ${game.publisher}")
+                Text("Publisher: ${game.publisher}")
 
                 Text(
-                    text = "Note RAWG : ${game.rating}/5",
+                    text = "RAWG rating: ${game.rating}/5",
                     color = MaterialTheme.colorScheme.secondary
                 )
 
@@ -183,7 +183,7 @@ fun DetailScreen(
 
                 Text(
                     text = game.description.ifBlank {
-                        "Aucune description disponible."
+                        "No description available."
                     }
                 )
 
@@ -201,9 +201,9 @@ fun DetailScreen(
                 ) {
                     Text(
                         if (alreadyOwned) {
-                            "Déjà dans ma collection"
+                            "Already in my collection"
                         } else {
-                            "Ajouter à ma collection"
+                            "Add to my collection"
                         }
                     )
                 }
@@ -212,7 +212,7 @@ fun DetailScreen(
                     onClick = onBack,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Retour")
+                    Text("Back")
                 }
             }
         }

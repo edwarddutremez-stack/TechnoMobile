@@ -54,7 +54,7 @@ fun RegisterScreen(
     ) {
 
         Text(
-            text = "Créer un compte",
+            text = "Create an account",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -66,7 +66,7 @@ fun RegisterScreen(
             },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Nom d'utilisateur")
+                Text("Username")
             },
             singleLine = true
         )
@@ -79,7 +79,7 @@ fun RegisterScreen(
             },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Adresse e-mail")
+                Text("Email address")
             },
             singleLine = true
         )
@@ -92,11 +92,11 @@ fun RegisterScreen(
             },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Mot de passe")
+                Text("Password")
             },
             visualTransformation = PasswordVisualTransformation(),
             supportingText = {
-                Text("6 caractères minimum")
+                Text("At least 6 characters")
             },
             singleLine = true
         )
@@ -115,17 +115,17 @@ fun RegisterScreen(
                 errorMessage = when {
 
                     username.isBlank() -> {
-                        "Le nom d'utilisateur est obligatoire."
+                        "The username is required."
                     }
 
                     !android.util.Patterns.EMAIL_ADDRESS
                         .matcher(email.trim())
                         .matches() -> {
-                        "Veuillez introduire une adresse e-mail valide."
+                        "Please enter a valid email address."
                     }
 
                     password.length < 6 -> {
-                        "Le mot de passe doit contenir au moins 6 caractères."
+                        "The password must contain at least 6 characters."
                     }
 
                     else -> {
@@ -136,14 +136,14 @@ fun RegisterScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Créer mon compte")
+            Text("Create my account")
         }
 
         TextButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Retour")
+            Text("Back")
         }
     }
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gamevault.app.domain.model.GameStatus
 import com.gamevault.app.ui.viewmodel.GameVaultViewModel
 import java.util.Locale
 
@@ -43,7 +44,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Ma collection",
+            text = "My collection",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -52,7 +53,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
             onValueChange = vm::updateCollectionSearch,
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Filtrer par nom ou plateforme")
+                Text("Filter by name or platform")
             },
             leadingIcon = {
                 Icon(
@@ -67,7 +68,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Effacer la recherche"
+                            contentDescription = "Clear search"
                         )
                     }
                 }
@@ -76,7 +77,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
         )
 
         Text(
-            text = "${shown.size} jeu(x) • Total : ${
+            text = "${shown.size} game(s) • Total: ${
                 String.format(
                     Locale.FRENCH,
                     "%.2f",
@@ -101,7 +102,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
                                 style = MaterialTheme.typography.titleMedium
                             )
 
-                            Text("${game.platform} • ${game.status}")
+                            Text("${game.platform} • ${GameStatus.entries.firstOrNull{ it.name == game.status}?.label ?: game.status}")
 
                             Text(
                                 "${game.purchaseDate} • ${
@@ -121,7 +122,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Supprimer ${game.gameName}",
+                                contentDescription = "Delete ${game.gameName}",
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -145,19 +146,19 @@ fun CollectionScreen(vm: GameVaultViewModel) {
                 )
             },
             title = {
-                Text("Supprimer le jeu ?")
+                Text("Delete this game?")
             },
             text = {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        "Voulez-vous vraiment supprimer " +
-                                "${game.gameName} de votre collection ?"
+                        "Do you really want to remove "+
+                                "${game.gameName} from your collection?"
                     )
 
                     Text(
-                        text = "Cette action est irréversible.",
+                        text = "This action cannot be undone.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -173,7 +174,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
                         contentColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("Supprimer")
+                    Text("Delete")
                 }
             },
             dismissButton = {
@@ -182,7 +183,7 @@ fun CollectionScreen(vm: GameVaultViewModel) {
                         selectedGameId = null
                     }
                 ) {
-                    Text("Annuler")
+                    Text("Cancel")
                 }
             }
         )

@@ -44,7 +44,7 @@ fun AddCollectionScreen(
             .filter { it.isNotBlank() }
             .distinctBy { it.lowercase(Locale.ROOT) }
             .sorted()
-            .ifEmpty { listOf("Inconnu") }
+            .ifEmpty { listOf("Unknown") }
     }
 
     var selectedPlatform by rememberSaveable(id) {
@@ -122,7 +122,7 @@ fun AddCollectionScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Ajouter à la collection",
+            text = "Add to collection",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -131,12 +131,12 @@ fun AddCollectionScreen(
             style = MaterialTheme.typography.titleLarge
         )
 
-        Text("Édition : ${game.edition}")
-        Text("Éditeur : ${game.publisher}")
+        Text("Edition: ${game.edition}")
+        Text("Publisher: ${game.publisher}")
 
         // Select the platform on which the game is owned.
         SelectionMenu(
-            label = "Plateforme",
+            label = "Platform",
             selectedValue = selectedPlatform,
             options = availablePlatforms,
             onSelect = {
@@ -151,15 +151,15 @@ fun AddCollectionScreen(
         ) {
             Text(
                 if (purchaseDate.isBlank()) {
-                    "Choisir la date d'achat"
+                    "Choose the purchase date"
                 } else {
-                    "Date d'achat : $purchaseDate"
+                    "Purchase date: $purchaseDate"
                 }
             )
         }
 
         Text(
-            text = "La date d'achat ne peut pas dépasser la date du jour.",
+            text = "The purchase date cannot be after today.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -178,10 +178,10 @@ fun AddCollectionScreen(
                 errorMessage = null
             },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Prix payé") },
+            label = { Text("Price paid") },
             suffix = { Text("€") },
             supportingText = {
-                Text("Le prix doit être supérieur ou égal à 0 €.")
+                Text("The price must be 0 € or more.")
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Decimal
@@ -190,7 +190,7 @@ fun AddCollectionScreen(
         )
 
         SelectionMenu(
-            label = "Statut",
+            label = "Status",
             selectedValue = selectedStatus.label,
             options = GameStatus.entries.map { it.label },
             onSelect = { value ->
@@ -212,9 +212,9 @@ fun AddCollectionScreen(
                 errorMessage = null
             },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Note personnelle") },
+            label = { Text("Personal rating") },
             supportingText = {
-                Text("La note doit être comprise entre 1 et 5.")
+                Text("The rating must be between 1 and 5.")
             },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
@@ -230,9 +230,9 @@ fun AddCollectionScreen(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text("Commentaire facultatif") },
+            label = { Text("Optional comment") },
             supportingText = {
-                Text("${comment.length}/500 caractères")
+                Text("${comment.length}/500 characters")
             },
             minLines = 3,
             maxLines = 6
@@ -263,28 +263,28 @@ fun AddCollectionScreen(
 
                 errorMessage = when {
                     selectedPlatform !in availablePlatforms ->
-                        "Veuillez sélectionner une plateforme."
+                        "Please select a platform."
 
                     purchaseDateInMilliseconds == null ->
-                        "Veuillez choisir une date d'achat."
+                        "Please choose a purchase date."
 
                     purchaseDateInMilliseconds!! > todayAtMidnight ->
-                        "La date d'achat ne peut pas être dans le futur."
+                        "The purchase date cannot be in the future."
 
                     purchasePrice.isBlank() ->
-                        "Veuillez introduire le prix payé."
+                        "Please enter the price paid."
 
                     parsedPrice == null || !parsedPrice.isFinite() ->
-                        "Le prix introduit n'est pas valide."
+                        "The price entered is not valid."
 
                     parsedPrice < 0.0 ->
-                        "Le prix ne peut pas être négatif."
+                        "The price cannot be negative."
 
                     parsedPrice > 100_000.0 ->
-                        "Le prix introduit est trop élevé."
+                        "The price entered is too high."
 
                     parsedRating == null || parsedRating !in 1..5 ->
-                        "La note doit être comprise entre 1 et 5."
+                        "The rating must be between 1 and 5."
 
                     else -> null
                 }
@@ -295,14 +295,14 @@ fun AddCollectionScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Enregistrer dans ma collection")
+            Text("Save to my collection")
         }
 
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Annuler")
+            Text("Cancel")
         }
     }
 
@@ -365,9 +365,9 @@ private fun SelectionMenu(
         ) {
             Text(
                 text = if (selectedValue.isBlank()) {
-                    "Choisir une plateforme"
+                    "Choose a platform"
                 } else {
-                    "$label : $selectedValue"
+                    "$label: $selectedValue"
                 },
                 modifier = Modifier.weight(1f)
             )
@@ -417,7 +417,7 @@ private fun AddConfirmationDialog(
             )
         },
         title = {
-            Text("Confirmer l'ajout")
+            Text("Confirm")
         },
         text = {
             Column(
@@ -431,32 +431,32 @@ private fun AddConfirmationDialog(
                     style = MaterialTheme.typography.titleLarge
                 )
 
-                Text("Veuillez vérifier les informations avant de confirmer l'ajout.")
+                Text("Please check the information before confirming.")
 
                 HorizontalDivider()
 
-                SummaryItem("Plateforme", entry.platform)
-                SummaryItem("Édition", entry.edition)
-                SummaryItem("Éditeur", entry.publisher)
-                SummaryItem("Date d'achat", entry.purchaseDate)
-                SummaryItem("Prix payé", formattedPrice)
-                SummaryItem("Statut", statusLabel)
-                SummaryItem("Note personnelle", "${entry.personalRating}/5")
+                SummaryItem("Platform", entry.platform)
+                SummaryItem("Edition", entry.edition)
+                SummaryItem("Publisher", entry.publisher)
+                SummaryItem("Purchase date", entry.purchaseDate)
+                SummaryItem("Price paid", formattedPrice)
+                SummaryItem("Status", statusLabel)
+                SummaryItem("Personal rating", "${entry.personalRating}/5")
 
                 SummaryItem(
-                    "Commentaire",
-                    entry.comment.ifBlank { "Aucun commentaire" }
+                    "Comment",
+                    entry.comment.ifBlank { "No comment" }
                 )
             }
         },
         confirmButton = {
             Button(onClick = onConfirm) {
-                Text("Confirmer")
+                Text("Confirm")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Modifier")
+                Text("Edit")
             }
         }
     )

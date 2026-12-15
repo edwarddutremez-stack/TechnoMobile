@@ -102,7 +102,7 @@ fun GameCard(
 
                 // RAWG rating.
                 Text(
-                    text = "Note RAWG : ${game.rating}/5",
+                    text = "RAWG note : ${game.rating}/5",
                     color = MaterialTheme.colorScheme.secondary,
                     style = MaterialTheme.typography.bodyMedium
                 )

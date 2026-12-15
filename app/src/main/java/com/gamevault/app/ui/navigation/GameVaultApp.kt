@@ -41,11 +41,11 @@ fun GameVaultApp(
     val coroutineScope = rememberCoroutineScope()
 
     val tabs = listOf(
-        Dest("home", "Catalogue", Icons.Default.Home),
+        Dest("home", "Catalog", Icons.Default.Home),
         Dest("scan","Scanner", Icons.Default.QrCode2),
         Dest("collection", "Collection", Icons.Default.VideoLibrary),
-        Dest("upcoming", "Sorties", Icons.Default.CalendarMonth),
-        Dest("profile", "Profil", Icons.Default.Person)
+        Dest("upcoming", "Releases", Icons.Default.CalendarMonth),
+        Dest("profile", "Profile", Icons.Default.Person)
     )
 
     // Use the same navigation logic for all main destinations.
@@ -94,7 +94,7 @@ fun GameVaultApp(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Home,
-                                    contentDescription = "Accueil"
+                                    contentDescription = "Home"
                                 )
                             }
                         }
@@ -109,7 +109,7 @@ fun GameVaultApp(
                                     }
                                 }
                             ) {
-                                Text("Se connecter")
+                                Text("Sign in")
                             }
                         } else {
                             IconButton(
@@ -119,7 +119,7 @@ fun GameVaultApp(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Person,
-                                    contentDescription = "Profil"
+                                    contentDescription = "Profile"
                                 )
                             }
                         }
@@ -293,7 +293,7 @@ fun GameVaultApp(
 
                         coroutineScope.launch {
                             snackbarHostState.showSnackbar(
-                                message = "Jeu ajouté à votre collection !",
+                                message = "Game added to your collection!",
                                 duration = SnackbarDuration.Short
                             )
                         }

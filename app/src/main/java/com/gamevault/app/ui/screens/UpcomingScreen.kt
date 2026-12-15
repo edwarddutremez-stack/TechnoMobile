@@ -41,9 +41,9 @@ fun UpcomingScreen(vm: GameVaultViewModel) {
     val year = calendar.get(Calendar.YEAR)
     val month = calendar.get(Calendar.MONTH) + 1
 
-    val monthLabel = SimpleDateFormat("MMMM yyyy", Locale.FRENCH)
+    val monthLabel = SimpleDateFormat("MMMM yyyy", Locale.ENGLISH)
         .format(calendar.time)
-        .replaceFirstChar { it.titlecase(Locale.FRENCH) }
+        .replaceFirstChar { it.titlecase(Locale.ENGLISH) }
 
     val uriHandler = LocalUriHandler.current
 
@@ -61,7 +61,7 @@ fun UpcomingScreen(vm: GameVaultViewModel) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Prochaines sorties",
+                text = "Upcoming releases",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.weight(1f)
             )
@@ -80,7 +80,7 @@ fun UpcomingScreen(vm: GameVaultViewModel) {
                 onClick = { monthOffset -= 1 },
                 enabled = monthOffset > 0
             ) {
-                Icon(Icons.Default.KeyboardArrowLeft, "Mois précédent")
+                Icon(Icons.Default.KeyboardArrowLeft, "Previous month")
             }
 
             Text(
@@ -91,12 +91,12 @@ fun UpcomingScreen(vm: GameVaultViewModel) {
             )
 
             IconButton(onClick = { monthOffset += 1 }) {
-                Icon(Icons.Default.KeyboardArrowRight, "Mois suivant")
+                Icon(Icons.Default.KeyboardArrowRight, "Next month")
             }
         }
 
         Text(
-            text = "Les dates de sortie peuvent changer.",
+            text = "Release dates may change.",
             style = MaterialTheme.typography.bodySmall
         )
 
@@ -120,7 +120,7 @@ fun UpcomingScreen(vm: GameVaultViewModel) {
 
                 vm.upcoming.isEmpty() && !vm.hasMoreUpcoming -> {
                     Text(
-                        text = "Aucune sortie annoncée pour cette période.",
+                        text = "No releases announced for this period.",
                         textAlign = TextAlign.Center
                     )
                 }
@@ -177,7 +177,7 @@ private fun UpcomingGameList(vm: GameVaultViewModel) {
 
                     vm.hasMoreUpcoming -> {
                         Button(onClick = vm::loadMoreUpcoming) {
-                            Text("Afficher plus de jeux")
+                            Text("Show more games")
                         }
                     }
 
@@ -265,23 +265,23 @@ private fun UpcomingError(message: String, onRetry: () -> Unit) {
         )
 
         Button(onClick = onRetry) {
-            Text("Réessayer")
+            Text("Retry")
         }
     }
 }
 
-// Format the release date for the French interface.
+// Format the release date for the English interface.
 private fun formatReleaseDate(value: String): String {
 
     val inputFormatter = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    val outputFormatter = SimpleDateFormat("EEEE d MMMM", Locale.FRENCH)
+    val outputFormatter = SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH)
 
     inputFormatter.isLenient = false
 
     return try {
         inputFormatter.parse(value)?.let {
             outputFormatter.format(it)
-                .replaceFirstChar { char -> char.titlecase(Locale.FRENCH) }
+                .replaceFirstChar { char -> char.titlecase(Locale.ENGLISH) }
         } ?: value
     } catch (exception: java.text.ParseException) {
         value

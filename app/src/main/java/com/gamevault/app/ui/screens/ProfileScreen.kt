@@ -35,8 +35,8 @@ private enum class PlatformFamily(
     XBOX("Xbox", Color(0xFF107C10)),
     NINTENDO("Nintendo", Color(0xFFE60012)),
     PC("PC", Color(0xFF90949F)),
-    OTHER("Autres", Color(0xFFF39C12)),
-    UNKNOWN("Inconnu", Color(0xFF9C6ADE))
+    OTHER("Others", Color(0xFFF39C12)),
+    UNKNOWN("Unknown", Color(0xFF9C6ADE))
 }
 
 @Composable
@@ -88,18 +88,18 @@ fun ProfileScreen(
             )
 
             Text(
-                text = "Mon profil",
+                text = "My profile",
                 style = MaterialTheme.typography.headlineMedium
             )
 
             Text(
-                text = "Compte local de démonstration",
+                text = "Local demo account",
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
         Text(
-            text = "Mes statistiques",
+            text = "My statistics",
             style = MaterialTheme.typography.titleLarge
         )
 
@@ -108,14 +108,14 @@ fun ProfileScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ProfileStatCard(
-                title = "Jeux possédés",
+                title = "Games owned",
                 value = totalGames.toString(),
                 icon = Icons.Default.SportsEsports,
                 modifier = Modifier.weight(1f)
             )
 
             ProfileStatCard(
-                title = "Total dépensé",
+                title = "Total spent",
                 value = formatPrice(totalSpent),
                 icon = Icons.Default.AccountBalanceWallet,
                 modifier = Modifier.weight(1f)
@@ -123,7 +123,7 @@ fun ProfileScreen(
         }
 
         ProfileStatCard(
-            title = "Prix moyen par jeu",
+            title = "Average price per game",
             value = formatPrice(averagePrice),
             icon = Icons.Default.BarChart,
             modifier = Modifier.fillMaxWidth()
@@ -138,7 +138,7 @@ fun ProfileScreen(
             onClick = onLogout,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Se déconnecter")
+            Text("Sign out")
         }
     }
 }
@@ -198,14 +198,14 @@ private fun PlatformChart(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Répartition par plateforme",
+                text = "Platform breakdown",
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.fillMaxWidth()
             )
 
             if (totalAssociations == 0) {
                 Text(
-                    text = "Aucun jeu dans votre collection.",
+                    text = "No games in your collection.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             } else {
@@ -250,7 +250,7 @@ private fun PlatformChart(
                         )
 
                         Text(
-                            text = "Jeux possédés",
+                            text = "Games owned",
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -266,7 +266,7 @@ private fun PlatformChart(
                 }
 
                 Text(
-                    text = "Un jeu peut appartenir à plusieurs familles de plateformes.",
+                    text = "A game can belong to several platform families.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -301,7 +301,7 @@ private fun PlatformLegendItem(
         )
 
         Text(
-            text = if (count == 1) "1 jeu" else "$count jeux",
+            text = if (count == 1) "1 game" else "$count games",
             style = MaterialTheme.typography.bodySmall
         )
 

@@ -16,9 +16,9 @@ data class Game(
 )
 
 enum class GameStatus(val label: String) {
-    TO_PLAY("À commencer"),
-    IN_PROGRESS("En cours"),
-    COMPLETED("Terminé")
+    TO_PLAY("Not started"),
+    IN_PROGRESS("In progress"),
+    COMPLETED("Completed")
 }
 
 data class UpcomingGame(

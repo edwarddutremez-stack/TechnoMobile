@@ -23,15 +23,15 @@ fun ProtectedScreen(onLogin: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            "Connexion requise",
+            "Sign-in required",
             style = MaterialTheme.typography.headlineMedium
-        ); Text("Connecte-toi pour utiliser ta collection ou ton profil."); Spacer(
+        ); Text("Sign in to use your collection or your profile."); Spacer(
         Modifier.height(
             16.dp
         )
     ); Button(
         onLogin,
         Modifier.fillMaxWidth()
-    ) { Text("Se connecter") }
+    ) { Text("Sign in") }
     }
 }

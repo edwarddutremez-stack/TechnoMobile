@@ -25,7 +25,7 @@ fun HomeScreen(
             .padding(16.dp)
     ) {
         Text(
-            text = "Catalogue",
+            text = "Catalog",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -34,7 +34,7 @@ fun HomeScreen(
             onValueChange = vm::updateSearch,
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Rechercher un jeu, une plateforme ou un genre")
+                Text("Search for a game, platform or genre")
             },
             leadingIcon = {
                 Icon(
@@ -49,7 +49,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Effacer la recherche"
+                            contentDescription = "Clear search"
                         )
                     }
                 }
@@ -78,9 +78,9 @@ fun HomeScreen(
 
             else -> {
                 val title = when (vm.filteredGames.size) {
-                    0 -> "Aucun jeu trouvé à partir de votre recherche"
-                    1 -> "Jeu du catalogue RAWG :"
-                    else -> "Jeux du catalogue RAWG :"
+                    0 -> "No game found for your search"
+                    1 -> "RAWG catalog game:"
+                    else -> "RAWG catalog games:"
                 }
 
                 Text(

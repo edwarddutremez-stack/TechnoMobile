@@ -60,7 +60,7 @@ fun LoginScreen(
         )
 
         Text(
-            text = "Connexion",
+            text = "Sign in",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -76,7 +76,7 @@ fun LoginScreen(
             },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Adresse e-mail")
+                Text("Email address")
             },
             singleLine = true
         )
@@ -93,7 +93,7 @@ fun LoginScreen(
             },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text("Mot de passe")
+                Text("Password")
             },
             visualTransformation = PasswordVisualTransformation(),
             singleLine = true
@@ -116,15 +116,15 @@ fun LoginScreen(
                     !android.util.Patterns.EMAIL_ADDRESS
                         .matcher(email.trim())
                         .matches() -> {
-                        "Veuillez introduire une adresse e-mail valide."
+                        "Please enter a valid email address."
                     }
 
                     password.length < 6 -> {
-                        "Le mot de passe doit contenir au moins 6 caractères."
+                        "The password must contain at least 6 characters."
                     }
 
                     !onLogin(email.trim(), password) -> {
-                        "Connexion impossible."
+                        "Sign-in failed."
                     }
 
                     else -> {
@@ -135,21 +135,21 @@ fun LoginScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Se connecter")
+            Text("Sign in")
         }
 
         TextButton(
             onClick = onRegister,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Créer un compte")
+            Text("Create an account")
         }
 
         OutlinedButton(
             onClick = onGuest,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Continuer comme invité")
+            Text("Continue as guest")
         }
     }
 }

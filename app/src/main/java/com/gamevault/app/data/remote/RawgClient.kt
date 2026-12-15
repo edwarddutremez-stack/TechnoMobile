@@ -4,17 +4,17 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 /*
-- Client Retrofit : l'outil qui envoie les questions de RawgApi au serveur du RAWG.
-- c'est un objet : il n'en existe qu'un exemplaire, partagé pour toute l'appli
+- Retrofit client : the tool that sends RawgApi's request to the RAWG server.
+- It is an object : only one instance exists, shared by the wole
  */
 object RawgClient {
 
-    // Adresse du serveur de RAWG. Retrofit y coll la page demandée dans @GET ("games", "games/{id}")
-    // "/" obligatoire pour respecter la structure de l'url final
+    // RAWG server address. Retrofit appends the path given in @GET ("games", "games/{id}").
+    // The trailing "/" is required to build a valid final URL.
     private const val BASE_URL = "https://api.rawg.io/api/"
 
-    // L'objet qu'on utilise pour poser les questions : rawgClient.api.searchGames(...)
-    // lazy : fabriqué une seule fois, première fois qu'on l'utilise
+    // The object used to send requests: RawgClient.api.searchGames(...)
+    // lazy: created only once, the first time it is used.
     val api: RawgApi by lazy {
         Retrofit.Builder()
             .baseUrl(BASE_URL)

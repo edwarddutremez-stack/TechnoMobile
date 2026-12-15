@@ -300,7 +300,7 @@ class GameVaultViewModel(
 
                 if (upcomingRequestId == requestId) {
                     upcomingError =
-                        "Impossible de charger les sorties. Réessayez."
+                        "Unable to load upcoming releases. Please try again."
                 }
 
             } finally {
